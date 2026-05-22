@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Products — SkinSmart AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .products-page {
+      min-height: 100vh;
+      background: var(--cream);
+      padding-bottom: 80px;
+    }
+
+    /* ── PAGE HERO ── */
+    .products-hero {
+      background: linear-gradient(135deg, #e8f5ee 0%, #f0f9f4 50%, #dff0ea 100%);
+      padding: 52px 48px 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .products-hero::after {
+      content: '🌿';
+      position: absolute;
+      right: 60px;
+      top: 20px;
+      font-size: 100px;
+      opacity: 0.08;
+      transform: rotate(20deg);
+    }
+
+    .products-hero h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+      animation: fadeInUp 0.5s ease both;
+    }
+
+    .products-hero p {
+      font-size: 15px;
+      color: var(--text-mid);
+      margin-bottom: 28px;
+      animation: fadeInUp 0.5s 0.05s ease both;
+    }
+
+    /* ── SEARCH & FILTER BAR ── */
+    .filter-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      animation: fadeInUp 0.5s 0.1s ease both;
+    }
+
+    .search-wrap {
+      position: relative;
+      flex: 1;
+      min-width: 220px;
+      max-width: 340px;
+    }
+
+    .search-wrap input {
+      width: 100%;
+      padding: 11px 14px 11px 40px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text-dark);
+      background: var(--white);
+      outline: none;
+      transition: border-color 0.2s;
+    }
+
+    .search-wrap input:focus { border-color: var(--green-mid); }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 15px;
+      pointer-events: none;
+    }
+
+    .filter-chips {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .filter-chip {
+      padding: 9px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-mid);
+      background: var(--white);
+      cursor: pointer;
+      transition: all 0.2s;
+      user-select: none;
+      white-space: nowrap;
+    }
+
+    .filter-chip:hover { border-color: var(--green-accent); background: var(--green-light); }
+
+    .filter-chip.active {
+      border-color: var(--green-mid);
+      background: var(--green-mid);
+      color: #fff;
+    }
+
+    .results-count {
+      font-size: 13px;
+      color: var(--text-light);
+      margin-left: auto;
+      white-space: nowrap;
+    }
+
+    /* ── PRODUCTS CONTAINER ── */
+    .products-container {
+      padding: 32px 48px;
+    }
+
+    .products-grid-full {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 22px;
+    }
+
+    /* ── PRODUCT CARD ── */
+    .prod-card {
+      background: var(--white);
+      border-radius: 18px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      overflow: hidden;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+      animation: fadeInUp 0.4s ease both;
+    }
+
+    .prod-card:hover {
+      transform: translateY(-4px);
+      box-shadow: var(--shadow);
+    }
+
+    .prod-card-img {
+      width: 100%;
+      height: 160px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 52px;
+      position: relative;
+    }
+
+    .prod-card-img.blue   { background: linear-gradient(160deg, #c8e0f4 0%, #a0c8ec 100%); }
+    .prod-card-img.green  { background: linear-gradient(160deg, #c8e8d4 0%, #a0d4b8 100%); }
+    .prod-card-img.pink   { background: linear-gradient(160deg, #f4c8d4 0%, #ecb0c0 100%); }
+    .prod-card-img.purple { background: linear-gradient(160deg, #e0d4f4 0%, #c8b8ec 100%); }
+    .prod-card-img.yellow { background: linear-gradient(160deg, #f4f0c8 0%, #ece0a0 100%); }
+    .prod-card-img.teal   { background: linear-gradient(160deg, #c8f0ec 0%, #a0dcd8 100%); }
+    .prod-card-img.peach  { background: linear-gradient(160deg, #f4dcc8 0%, #eccdb0 100%); }
+    .prod-card-img.mint   { background: linear-gradient(160deg, #c8f4e0 0%, #a0ecc8 100%); }
+    .prod-card-img.rose   { background: linear-gradient(160deg, #f4c8e0 0%, #ecb0d0 100%); }
+
+    .prod-badge-top {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .prod-badge-top.new      { background: var(--green-mid); color: #fff; }
+    .prod-badge-top.bestseller { background: #f5a623; color: #fff; }
+    .prod-badge-top.sale     { background: #e55; color: #fff; }
+
+    .prod-card-body {
+      padding: 18px 18px 16px;
+    }
+
+    .prod-card-category {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--text-light);
+      margin-bottom: 5px;
+    }
+
+    .prod-card-name {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 5px;
+      line-height: 1.3;
+    }
+
+    .prod-card-desc {
+      font-size: 12px;
+      color: var(--text-light);
+      line-height: 1.5;
+      margin-bottom: 12px;
+    }
+
+    .prod-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .prod-skin-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    .prod-skin-badge.all    { background: var(--green-light); color: var(--green-dark); }
+    .prod-skin-badge.oily   { background: var(--purple-light); color: var(--purple-accent); }
+    .prod-skin-badge.dry    { background: var(--pink-light); color: var(--pink-accent); }
+    .prod-skin-badge.combo  { background: #fff3e0; color: #e07b39; }
+    .prod-skin-badge.sensitive { background: #fce4ec; color: #e91e63; }
+
+    .prod-stars {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      color: #f5a623;
+    }
+
+    .prod-stars span { color: var(--text-light); margin-left: 2px; }
+
+    .prod-view-btn {
+      padding: 7px 14px;
+      background: var(--green-light);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--green-dark);
+      cursor: pointer;
+      transition: background 0.2s;
+      white-space: nowrap;
+    }
+
+    .prod-view-btn:hover { background: var(--green-mid); color: #fff; }
+
+    /* No results */
+    .no-results {
+      text-align: center;
+      padding: 64px 20px;
+      display: none;
+      grid-column: 1/-1;
+    }
+
+    .no-results p { font-size: 15px; color: var(--text-light); }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(4px);
+      z-index: 200;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s;
+    }
+
+    .modal-overlay.open {
+      opacity: 1;
+      pointer-events: all;
+    }
+
+    .modal {
+      background: var(--white);
+      border-radius: 24px;
+      max-width: 680px;
+      width: 100%;
+      max-height: 90vh;
+      overflow-y: auto;
+      box-shadow: 0 24px 80px rgba(0,0,0,0.2);
+      transform: translateY(20px) scale(0.97);
+      transition: transform 0.25s;
+    }
+
+    .modal-overlay.open .modal { transform: translateY(0) scale(1); }
+
+    .modal-img {
+      width: 100%;
+      height: 200px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 72px;
+      border-radius: 24px 24px 0 0;
+    }
+
+    .modal-body { padding: 28px 32px 32px; }
+
+    .modal-header {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 6px;
+    }
+
+    .modal-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text-dark);
+      line-height: 1.2;
+    }
+
+    .modal-close {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: background 0.2s;
+    }
+
+    .modal-close:hover { background: var(--green-light); }
+
+    .modal-meta {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .modal-desc {
+      font-size: 14px;
+      color: var(--text-mid);
+      line-height: 1.8;
+      margin-bottom: 20px;
+    }
+
+    .modal-section-title {
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--text-dark);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .modal-ingredients {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 22px;
+    }
+
+    .ingr-tag {
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      border: 1px solid var(--border);
+      background: var(--green-light);
+      color: var(--green-dark);
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+      .products-hero { padding: 40px 20px 28px; }
+      .products-container { padding: 24px 20px; }
+      .products-grid-full { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 560px) {
+      .products-grid-full { grid-template-columns: 1fr; }
+      .modal-body { padding: 20px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a class="nav-logo" href="index.html">
+      <img src="images/logo.png" alt="SkinSmart AI Logo"
+           style="height:44px; width:auto;"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+      <div class="nav-logo-text" style="display:none">
+        <strong>SkinCare</strong><span>Recommender</span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="products.html" class="active">Products</a>
+      <a href="analyzer.html">Analyzer</a>
+      <a href="quiz.html">Skin Quiz</a>
+    </div>
+    <a href="login.html" class="nav-cta">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      Login / Register
+    </a>
+  </nav>
+
+  <!-- PAGE HERO -->
+  <div class="products-page">
+    <div class="products-hero">
+      <h1>🌿 All Skincare Products</h1>
+      <p>Browse our curated collection — filter by skin type, category, or search by name</p>
+
+      <div class="filter-bar">
+        <div class="search-wrap">
+          <span class="search-icon">🔍</span>
+          <input type="text" id="search-input" placeholder="Search products..." oninput="filterProducts()">
+        </div>
+
+        <div class="filter-chips">
+          <div class="filter-chip active" data-filter="all" onclick="setFilter(this, 'all')">All</div>
+          <div class="filter-chip" data-filter="Sensitive" onclick="setFilter(this, 'Sensitive')">🌸 Sensitive</div>
+          <div class="filter-chip" data-filter="Oily" onclick="setFilter(this, 'Oily')">💧 Oily</div>
+          <div class="filter-chip" data-filter="Dry" onclick="setFilter(this, 'Dry')">🏜️ Dry</div>
+          <div class="filter-chip" data-filter="Combination" onclick="setFilter(this, 'Combination')">⚖️ Combination</div>
+          <div class="filter-chip" data-filter="All Skin Types" onclick="setFilter(this, 'All Skin Types')">✨ All Types</div>
+        </div>
+
+        <span class="results-count" id="results-count">9 products</span>
+      </div>
+    </div>
+
+    <!-- PRODUCTS GRID -->
+    <div class="products-container">
+      <div class="products-grid-full" id="products-grid">
+
+        <!-- Cards injected by JS -->
+        <div class="no-results" id="no-results">
+          <p>😔 No products match your search. Try a different filter.</p>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- PRODUCT DETAIL MODAL -->
+  <div class="modal-overlay" id="modal-overlay" onclick="closeModal(event)">
+    <div class="modal" id="modal">
+      <div class="modal-img" id="modal-img"></div>
+      <div class="modal-body">
+        <div class="modal-header">
+          <div class="modal-title" id="modal-title"></div>
+          <button class="modal-close" onclick="closeModalDirect()">✕</button>
+        </div>
+        <div class="modal-meta" id="modal-meta"></div>
+        <p class="modal-desc" id="modal-desc"></p>
+        <div class="modal-section-title">Key Ingredients</div>
+        <div class="modal-ingredients" id="modal-ingredients"></div>
+        <div class="modal-section-title">Good For</div>
+        <div class="modal-ingredients" id="modal-benefits"></div>
+        <div class="modal-actions">
+          <a href="analyzer.html" class="btn-solid" style="font-size:13px; padding:11px 20px;">🧪 Analyze This Product</a>
+          <a href="quiz.html" class="btn-outline" style="font-size:13px; padding:11px 20px;">🌿 Get My Routine</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PRODUCTS = [
+      {
+        id: 1,
+        name: "Hydra Boost Serum",
+        category: "Serum",
+        emoji: "💧",
+        color: "blue",
+        badge: "bestseller",
+        skinType: "All Skin Types",
+        skinBadgeClass: "all",
+        desc: "Ultra-hydrating serum with Hyaluronic Acid that plumps and restores moisture for all skin types.",
+        longDesc: "This lightweight serum delivers intense hydration deep into the skin using multi-weight Hyaluronic Acid molecules. Suitable for morning and evening use, it helps plump fine lines, improve skin elasticity, and lock in moisture throughout the day.",
+        stars: "★★★★★",
+        reviews: 120,
+        ingredients: ["Hyaluronic Acid", "Glycerin", "Niacinamide", "Panthenol", "Aloe Vera"],
+        benefits: ["Deep Hydration", "Fine Line Reduction", "All Skin Types", "AM & PM Use"]
+      },
+      {
+        id: 2,
+        name: "Green Tea Cleanser",
+        category: "Cleanser",
+        emoji: "🌿",
+        color: "green",
+        badge: null,
+        skinType: "Oily",
+        skinBadgeClass: "oily",
+        desc: "Gentle foaming cleanser with Green Tea extract to control oil and calm acne-prone skin.",
+        longDesc: "A refreshing gel-to-foam cleanser packed with antioxidant-rich Green Tea and Salicylic Acid. It deeply cleanses pores, removes excess sebum, and helps prevent future breakouts without over-drying the skin.",
+        stars: "★★★★☆",
+        reviews: 98,
+        ingredients: ["Green Tea Extract", "Salicylic Acid", "Tea Tree Oil", "Zinc PCA", "Chamomile"],
+        benefits: ["Oil Control", "Pore Cleansing", "Acne Prevention", "Oily Skin"]
+      },
+      {
+        id: 3,
+        name: "Radiance Moisturizer",
+        category: "Moisturizer",
+        emoji: "✨",
+        color: "pink",
+        badge: "bestseller",
+        skinType: "Dry",
+        skinBadgeClass: "dry",
+        desc: "Rich nourishing moisturizer with Ceramides and Shea Butter for dry and sensitive skin.",
+        longDesc: "A deeply nourishing cream that restores the skin's natural barrier using Ceramide NP and Shea Butter. Provides 24-hour moisture, soothes irritation, and gives the skin a healthy, radiant glow.",
+        stars: "★★★★★",
+        reviews: 112,
+        ingredients: ["Ceramide NP", "Shea Butter", "Squalane", "Vitamin E", "Rose Hip Oil"],
+        benefits: ["24hr Moisture", "Barrier Repair", "Soothing", "Dry & Sensitive Skin"]
+      },
+      {
+        id: 4,
+        name: "Vitamin C Brightening Serum",
+        category: "Serum",
+        emoji: "☀️",
+        color: "yellow",
+        badge: "new",
+        skinType: "All Skin Types",
+        skinBadgeClass: "all",
+        desc: "Powerful antioxidant serum with stabilized Vitamin C to fade dark spots and boost radiance.",
+        longDesc: "Formulated with 15% stabilized Vitamin C (Ascorbic Acid), this serum visibly brightens the complexion, reduces hyperpigmentation, and protects against environmental damage. Best used in the morning under SPF.",
+        stars: "★★★★★",
+        reviews: 87,
+        ingredients: ["Ascorbic Acid 15%", "Ferulic Acid", "Vitamin E", "Hyaluronic Acid", "Niacinamide"],
+        benefits: ["Brightening", "Dark Spot Fading", "Antioxidant Protection", "Even Skin Tone"]
+      },
+      {
+        id: 5,
+        name: "Soothing Calming Toner",
+        category: "Toner",
+        emoji: "🌸",
+        color: "rose",
+        badge: null,
+        skinType: "Sensitive",
+        skinBadgeClass: "sensitive",
+        desc: "Alcohol-free toner with Centella Asiatica to calm redness and strengthen sensitive skin.",
+        longDesc: "This gentle, fragrance-free toner uses Centella Asiatica and Mugwort extract to reduce redness, calm irritation, and fortify the skin barrier. Perfect for post-cleanse application on reactive and sensitive skin.",
+        stars: "★★★★☆",
+        reviews: 74,
+        ingredients: ["Centella Asiatica", "Mugwort Extract", "Allantoin", "Beta-Glucan", "Green Tea"],
+        benefits: ["Redness Relief", "Barrier Strengthening", "Fragrance-Free", "Sensitive Skin"]
+      },
+      {
+        id: 6,
+        name: "Retinol Night Cream",
+        category: "Moisturizer",
+        emoji: "🌙",
+        color: "purple",
+        badge: null,
+        skinType: "Combination",
+        skinBadgeClass: "combo",
+        desc: "Encapsulated Retinol night cream that renews skin texture and reduces fine lines while you sleep.",
+        longDesc: "This luxurious night cream features encapsulated Retinol for gradual, controlled release that minimizes irritation. Combined with Peptides and Bakuchiol, it visibly improves skin texture, firmness, and reduces signs of aging overnight.",
+        stars: "★★★★☆",
+        reviews: 65,
+        ingredients: ["Encapsulated Retinol", "Peptides", "Bakuchiol", "Ceramides", "Squalane"],
+        benefits: ["Anti-Aging", "Texture Improvement", "Overnight Renewal", "PM Use Only"]
+      },
+      {
+        id: 7,
+        name: "SPF 50 Daily Shield",
+        category: "Sunscreen",
+        emoji: "🛡️",
+        color: "teal",
+        badge: "bestseller",
+        skinType: "All Skin Types",
+        skinBadgeClass: "all",
+        desc: "Lightweight mineral SPF 50 that protects without white cast — perfect as a daily last step.",
+        longDesc: "A featherlight mineral sunscreen with Zinc Oxide and Titanium Dioxide that provides broad-spectrum SPF 50 protection. The formula blends invisibly into all skin tones, leaving a matte-satin finish with no white cast.",
+        stars: "★★★★★",
+        reviews: 143,
+        ingredients: ["Zinc Oxide 10%", "Titanium Dioxide 5%", "Niacinamide", "Hyaluronic Acid", "Vitamin C"],
+        benefits: ["SPF 50 Protection", "No White Cast", "Lightweight", "Daily Use"]
+      },
+      {
+        id: 8,
+        name: "AHA/BHA Exfoliant Peel",
+        category: "Exfoliant",
+        emoji: "⚗️",
+        color: "peach",
+        badge: "new",
+        skinType: "Oily",
+        skinBadgeClass: "oily",
+        desc: "Weekly chemical exfoliant with Glycolic & Salicylic Acid to unclog pores and resurface skin.",
+        longDesc: "A leave-on exfoliant combining AHA (Glycolic Acid) and BHA (Salicylic Acid) to exfoliate the skin's surface and inside pores. Use once or twice a week at night to reveal smoother, brighter, clearer skin over time.",
+        stars: "★★★★☆",
+        reviews: 56,
+        ingredients: ["Glycolic Acid 7%", "Salicylic Acid 1%", "Lactic Acid", "Willow Bark", "Niacinamide"],
+        benefits: ["Pore Clearing", "Skin Resurfacing", "Brightening", "Weekly Use"]
+      },
+      {
+        id: 9,
+        name: "Barrier Repair Eye Cream",
+        category: "Eye Cream",
+        emoji: "👁️",
+        color: "mint",
+        badge: null,
+        skinType: "Dry",
+        skinBadgeClass: "dry",
+        desc: "Gentle eye cream with Peptides and Caffeine to reduce puffiness and brighten dark circles.",
+        longDesc: "This delicate eye cream targets the three main concerns around the eye area: dark circles, puffiness, and fine lines. Caffeine reduces fluid retention, Peptides firm the skin, and Hyaluronic Acid plumps for a well-rested look.",
+        stars: "★★★★★",
+        reviews: 91,
+        ingredients: ["Caffeine", "Peptides", "Hyaluronic Acid", "Vitamin K", "Ceramides"],
+        benefits: ["Dark Circle Reduction", "De-Puffing", "Fine Lines", "AM & PM Use"]
+      }
+    ];
+
+    let activeFilter = 'all';
+
+    function renderProducts(list) {
+      const grid = document.getElementById('products-grid');
+      const noResults = document.getElementById('no-results');
+
+      // Remove existing cards
+      grid.querySelectorAll('.prod-card').forEach(c => c.remove());
+
+      if (list.length === 0) {
+        noResults.style.display = 'block';
+        document.getElementById('results-count').textContent = '0 products';
+        return;
+      }
+
+      noResults.style.display = 'none';
+      document.getElementById('results-count').textContent = `${list.length} product${list.length !== 1 ? 's' : ''}`;
+
+      list.forEach((p, i) => {
+        const card = document.createElement('div');
+        card.className = 'prod-card';
+        card.style.animationDelay = `${i * 50}ms`;
+        card.onclick = () => openModal(p);
+
+        card.innerHTML = `
+          <div class="prod-card-img ${p.color}">
+            ${p.badge ? `<span class="prod-badge-top ${p.badge}">${p.badge}</span>` : ''}
+            ${p.emoji}
+          </div>
+          <div class="prod-card-body">
+            <div class="prod-card-category">${p.category}</div>
+            <div class="prod-card-name">${p.name}</div>
+            <div class="prod-card-desc">${p.desc}</div>
+            <div class="prod-card-footer">
+              <span class="prod-skin-badge ${p.skinBadgeClass}">${p.skinType}</span>
+              <div style="display:flex; align-items:center; gap:8px;">
+                <div class="prod-stars">${p.stars} <span>(${p.reviews})</span></div>
+                <button class="prod-view-btn" onclick="event.stopPropagation(); openModal(PRODUCTS.find(x=>x.id===${p.id}))">
+                  Details →
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function filterProducts() {
+      const query = document.getElementById('search-input').value.toLowerCase();
+      let filtered = PRODUCTS;
+
+      if (activeFilter !== 'all') {
+        filtered = filtered.filter(p => p.skinType === activeFilter || p.skinType === 'All Skin Types');
+      }
+
+      if (query) {
+        filtered = filtered.filter(p =>
+          p.name.toLowerCase().includes(query) ||
+          p.category.toLowerCase().includes(query) ||
+          p.desc.toLowerCase().includes(query) ||
+          p.ingredients.some(i => i.toLowerCase().includes(query))
+        );
+      }
+
+      renderProducts(filtered);
+    }
+
+    function setFilter(chip, filter) {
+      document.querySelectorAll('.filter-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      activeFilter = filter;
+      filterProducts();
+    }
+
+    function openModal(p) {
+      document.getElementById('modal-img').className = `modal-img ${p.color}`;
+      document.getElementById('modal-img').textContent = p.emoji;
+      document.getElementById('modal-title').textContent = p.name;
+      document.getElementById('modal-desc').textContent = p.longDesc;
+
+      document.getElementById('modal-meta').innerHTML = `
+        <span class="prod-skin-badge ${p.skinBadgeClass}" style="font-size:12px">${p.skinType}</span>
+        <span style="font-size:11px; background:var(--green-light); color:var(--green-dark); padding:3px 10px; border-radius:999px; font-weight:600">${p.category}</span>
+        <span class="prod-stars" style="font-size:12px">${p.stars} <span>(${p.reviews} reviews)</span></span>
+        ${p.badge ? `<span class="prod-badge-top ${p.badge}" style="position:static">${p.badge}</span>` : ''}
+      `;
+
+      document.getElementById('modal-ingredients').innerHTML =
+        p.ingredients.map(i => `<span class="ingr-tag">${i}</span>`).join('');
+
+      document.getElementById('modal-benefits').innerHTML =
+        p.benefits.map(b => `<span class="ingr-tag" style="background:var(--purple-light); color:var(--purple-accent)">${b}</span>`).join('');
+
+      document.getElementById('modal-overlay').classList.add('open');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeModal(e) {
+      if (e.target === document.getElementById('modal-overlay')) closeModalDirect();
+    }
+
+    function closeModalDirect() {
+      document.getElementById('modal-overlay').classList.remove('open');
+      document.body.style.overflow = '';
+    }
+
+    // Close on Escape key
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModalDirect(); });
+
+    // Initial render
+    renderProducts(PRODUCTS);
+
+    // Pre-apply filter from URL param (e.g. from homepage skin type chip)
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('skin_type')) {
+      const skinType = params.get('skin_type');
+      const chip = document.querySelector(`[data-filter="${skinType}"]`);
+      if (chip) setFilter(chip, skinType);
+    }
+  </script>
+</body>
+</html>

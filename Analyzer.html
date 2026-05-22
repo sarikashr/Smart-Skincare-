@@ -1,0 +1,728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ingredient Analyzer — SkinCare Recommender</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .analyzer-page {
+      min-height: 100vh;
+      background: var(--cream);
+      padding: 48px 20px 80px;
+    }
+
+    .analyzer-container {
+      max-width: 900px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: fadeInUp 0.5s ease both;
+    }
+
+    .page-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+    }
+
+    .page-header p {
+      font-size: 15px;
+      color: var(--text-mid);
+    }
+
+    /* Two-column layout */
+    .analyzer-layout {
+      display: grid;
+      grid-template-columns: 1fr 1.2fr;
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--white);
+      border-radius: 20px;
+      padding: 28px;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow-card);
+      animation: fadeInUp 0.5s 0.1s ease both;
+    }
+
+    .panel h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Upload zone */
+    .upload-zone {
+      border: 2px dashed var(--border);
+      border-radius: 14px;
+      padding: 36px 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background 0.2s;
+      margin-bottom: 20px;
+      position: relative;
+    }
+
+    .upload-zone:hover, .upload-zone.dragover {
+      border-color: var(--green-mid);
+      background: var(--green-light);
+    }
+
+    .upload-zone input[type="file"] {
+      position: absolute;
+      inset: 0;
+      opacity: 0;
+      cursor: pointer;
+      width: 100%;
+      height: 100%;
+    }
+
+    .upload-icon { font-size: 40px; margin-bottom: 12px; }
+
+    .upload-zone p {
+      font-size: 14px;
+      color: var(--text-mid);
+      margin-bottom: 6px;
+      font-weight: 500;
+    }
+
+    .upload-zone span {
+      font-size: 12px;
+      color: var(--text-light);
+    }
+
+    .preview-img {
+      width: 100%;
+      border-radius: 10px;
+      margin-bottom: 16px;
+      max-height: 220px;
+      object-fit: cover;
+      display: none;
+    }
+
+    /* Manual text input */
+    .divider-text {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-light);
+      margin: 16px 0;
+      position: relative;
+    }
+
+    .divider-text::before, .divider-text::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 38%;
+      height: 1px;
+      background: var(--border);
+    }
+    .divider-text::before { left: 0; }
+    .divider-text::after { right: 0; }
+
+    textarea#manual-ingredients {
+      width: 100%;
+      min-height: 110px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      color: var(--text-dark);
+      resize: vertical;
+      outline: none;
+      transition: border-color 0.2s;
+      background: var(--white);
+    }
+
+    textarea#manual-ingredients:focus { border-color: var(--green-mid); }
+
+    /* Skin type selector in analyzer */
+    .skin-selector {
+      margin-top: 20px;
+    }
+
+    .skin-selector label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-mid);
+      margin-bottom: 8px;
+    }
+
+    .skin-mini-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .mini-chip {
+      padding: 6px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-mid);
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--white);
+    }
+
+    .mini-chip:hover { border-color: var(--green-accent); background: var(--green-light); }
+    .mini-chip.active { border-color: var(--green-mid); background: var(--green-light); color: var(--green-dark); }
+
+    .analyze-btn {
+      width: 100%;
+      margin-top: 20px;
+      padding: 14px;
+      background: var(--green-mid);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-size: 15px;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 16px rgba(46,139,87,0.28);
+    }
+
+    .analyze-btn:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .analyze-btn:disabled { opacity: 0.6; cursor: not-allowed; transform: none; }
+
+    /* Results panel */
+    .results-panel {
+      animation: fadeInUp 0.5s 0.2s ease both;
+    }
+
+    /* Streaming log */
+    .stream-log {
+      background: #0d1117;
+      border-radius: 12px;
+      padding: 18px;
+      margin-bottom: 20px;
+      font-family: 'Courier New', monospace;
+      font-size: 12px;
+      color: #7ee787;
+      min-height: 100px;
+      max-height: 140px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .stream-log .log-line { margin-bottom: 4px; }
+    .stream-log .log-line::before { content: '> '; color: #4caf82; }
+    .stream-log .log-line.done { color: #aff; }
+    .stream-log .log-line.warn { color: #f0c060; }
+
+    .spinner {
+      display: inline-block;
+      width: 14px;
+      height: 14px;
+      border: 2px solid rgba(255,255,255,0.3);
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.8s linear infinite;
+      vertical-align: middle;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Ingredient result rows */
+    .results-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .result-summary-pills {
+      display: flex;
+      gap: 8px;
+    }
+
+    .r-pill {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .r-pill.safe   { background: #c8ecd8; color: #1a6b3a; }
+    .r-pill.caution{ background: #fde8a8; color: #8a5c00; }
+    .r-pill.avoid  { background: #f8c0c0; color: #a01a1a; }
+
+    .ingr-results {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 360px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .ingr-results::-webkit-scrollbar { width: 4px; }
+    .ingr-results::-webkit-scrollbar-track { background: var(--border); border-radius: 2px; }
+    .ingr-results::-webkit-scrollbar-thumb { background: var(--green-accent); border-radius: 2px; }
+
+    .ingr-result-row {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      opacity: 0;
+      transform: translateX(-8px);
+      animation: slideIn 0.3s ease forwards;
+    }
+
+    @keyframes slideIn {
+      to { opacity: 1; transform: translateX(0); }
+    }
+
+    .ingr-result-row.safe    { background: #eaf6ef; }
+    .ingr-result-row.caution { background: #fef6e4; }
+    .ingr-result-row.avoid   { background: #fee8e8; }
+
+    .ingr-result-left { flex: 1; }
+
+    .ingr-result-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-dark);
+      margin-bottom: 3px;
+    }
+
+    .ingr-result-note {
+      font-size: 11px;
+      color: var(--text-light);
+      line-height: 1.4;
+    }
+
+    .ingr-pill-right {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .ingr-pill-right.safe    { background: #c8ecd8; color: #1a6b3a; }
+    .ingr-pill-right.caution { background: #fde8a8; color: #8a5c00; }
+    .ingr-pill-right.avoid   { background: #f8c0c0; color: #a01a1a; }
+
+    /* Overall verdict */
+    .verdict-box {
+      margin-top: 18px;
+      padding: 18px;
+      border-radius: 14px;
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+    }
+
+    .verdict-box.good    { background: #eaf6ef; border: 1px solid #a8dfc0; }
+    .verdict-box.mixed   { background: #fef6e4; border: 1px solid #f5d58a; }
+    .verdict-box.bad     { background: #fee8e8; border: 1px solid #f5a8a8; }
+
+    .verdict-icon { font-size: 28px; flex-shrink: 0; }
+
+    .verdict-title {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+
+    .verdict-text {
+      font-size: 13px;
+      color: var(--text-mid);
+      line-height: 1.6;
+    }
+
+    .verdict-actions {
+      margin-top: 18px;
+      display: flex;
+      gap: 10px;
+    }
+
+    .placeholder-state {
+      text-align: center;
+      padding: 48px 20px;
+      color: var(--text-light);
+    }
+
+    .placeholder-state .ph-icon { font-size: 48px; margin-bottom: 12px; }
+    .placeholder-state p { font-size: 14px; }
+
+    @media (max-width: 768px) {
+      .analyzer-layout { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a class="nav-logo" href="index.html">
+      <div class="nav-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2e8b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+          <path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>
+        </svg>
+      </div>
+      <div class="nav-logo-text">
+        <strong>SkinCare</strong><span>Recommender</span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="index.html#featured">Products</a>
+      <a href="analyzer.html" class="active">Analyzer</a>
+      <a href="quiz.html">Skin Quiz</a>
+    </div>
+    <a href="#" class="nav-cta">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      Login / Register
+    </a>
+  </nav>
+
+  <div class="analyzer-page">
+    <div class="analyzer-container">
+
+      <div class="page-header">
+        <h1>🧪 Ingredient Safety Analyzer</h1>
+        <p>Upload a product label photo or paste ingredients — get instant AI-powered safety analysis</p>
+      </div>
+
+      <div class="analyzer-layout">
+
+        <!-- LEFT: Input Panel -->
+        <div class="panel">
+          <h3>📷 Upload Product Label</h3>
+
+          <img id="preview-img" class="preview-img" alt="Product preview" />
+
+          <div class="upload-zone" id="upload-zone">
+            <input type="file" id="file-input" accept="image/*" onchange="handleFile(event)">
+            <div class="upload-icon">📸</div>
+            <p>Drop your product label here</p>
+            <span>JPG, PNG, WEBP — max 10MB</span>
+          </div>
+
+          <div class="divider-text">or paste ingredients manually</div>
+
+          <textarea
+            id="manual-ingredients"
+            placeholder="e.g. Water, Niacinamide, Glycerin, Hyaluronic Acid, Fragrance, Alcohol Denat..."
+          ></textarea>
+
+          <div class="skin-selector">
+            <label>Your skin type (for personalized analysis)</label>
+            <div class="skin-mini-chips">
+              <div class="mini-chip active" onclick="setSkin(this, 'Sensitive')">Sensitive</div>
+              <div class="mini-chip" onclick="setSkin(this, 'Oily')">Oily</div>
+              <div class="mini-chip" onclick="setSkin(this, 'Dry')">Dry</div>
+              <div class="mini-chip" onclick="setSkin(this, 'Combination')">Combination</div>
+              <div class="mini-chip" onclick="setSkin(this, 'Normal')">Normal</div>
+            </div>
+          </div>
+
+          <button class="analyze-btn" id="analyze-btn" onclick="runAnalysis()">
+            🔍 Analyze Ingredients
+          </button>
+        </div>
+
+        <!-- RIGHT: Results Panel -->
+        <div class="panel results-panel">
+          <h3>📊 Analysis Results</h3>
+
+          <!-- Streaming log -->
+          <div class="stream-log" id="stream-log"></div>
+
+          <!-- Placeholder -->
+          <div class="placeholder-state" id="placeholder-state">
+            <div class="ph-icon">🌿</div>
+            <p>Upload an image or paste ingredients<br>to see your safety analysis here.</p>
+          </div>
+
+          <!-- Results -->
+          <div id="results-wrap" style="display:none">
+            <div class="results-header">
+              <span style="font-size:13px; font-weight:600; color:var(--text-mid)">
+                <span id="ingr-count">0</span> ingredients analyzed
+              </span>
+              <div class="result-summary-pills">
+                <span class="r-pill safe" id="safe-count">0 Safe</span>
+                <span class="r-pill caution" id="caution-count">0 Caution</span>
+                <span class="r-pill avoid" id="avoid-count">0 Avoid</span>
+              </div>
+            </div>
+
+            <div class="ingr-results" id="ingr-results"></div>
+
+            <div class="verdict-box" id="verdict-box">
+              <div class="verdict-icon" id="verdict-icon">✅</div>
+              <div>
+                <div class="verdict-title" id="verdict-title">Product Verdict</div>
+                <div class="verdict-text" id="verdict-text"></div>
+              </div>
+            </div>
+
+            <div class="verdict-actions">
+              <a href="quiz.html" class="btn-solid" style="font-size:13px; padding:10px 18px;">
+                🌿 Get Full Recommendations
+              </a>
+              <button onclick="resetAnalyzer()" style="padding:10px 18px; border:1.5px solid var(--border); border-radius:10px; background:var(--white); font-size:13px; font-weight:500; cursor:pointer; color:var(--text-mid);">
+                🔄 Analyze Another
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let selectedSkin = 'Sensitive';
+    let uploadedImageBase64 = null;
+
+    // Pre-fill skin type from quiz if redirected
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('skin_type')) {
+      selectedSkin = params.get('skin_type');
+      document.querySelectorAll('.mini-chip').forEach(c => {
+        c.classList.remove('active');
+        if (c.textContent.trim() === selectedSkin) c.classList.add('active');
+      });
+    }
+
+    function setSkin(chip, skin) {
+      document.querySelectorAll('.mini-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      selectedSkin = skin;
+    }
+
+    function handleFile(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const dataUrl = ev.target.result;
+        uploadedImageBase64 = dataUrl.split(',')[1]; // base64 only
+        const img = document.getElementById('preview-img');
+        img.src = dataUrl;
+        img.style.display = 'block';
+        document.querySelector('.upload-zone').style.display = 'none';
+      };
+      reader.readAsDataURL(file);
+    }
+
+    // Drag & drop
+    const zone = document.getElementById('upload-zone');
+    zone.addEventListener('dragover', e => { e.preventDefault(); zone.classList.add('dragover'); });
+    zone.addEventListener('dragleave', () => zone.classList.remove('dragover'));
+    zone.addEventListener('drop', e => {
+      e.preventDefault();
+      zone.classList.remove('dragover');
+      const file = e.dataTransfer.files[0];
+      if (file) {
+        document.getElementById('file-input').files = e.dataTransfer.files;
+        handleFile({ target: { files: [file] } });
+      }
+    });
+
+    function log(msg, type = '') {
+      const logEl = document.getElementById('stream-log');
+      logEl.style.display = 'block';
+      const line = document.createElement('div');
+      line.className = `log-line ${type}`;
+      line.textContent = msg;
+      logEl.appendChild(line);
+      logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function clearLog() {
+      const logEl = document.getElementById('stream-log');
+      logEl.innerHTML = '';
+      logEl.style.display = 'none';
+    }
+
+    async function runAnalysis() {
+      const manualText = document.getElementById('manual-ingredients').value.trim();
+
+      if (!uploadedImageBase64 && !manualText) {
+        alert('Please upload a product image or paste ingredients first.');
+        return;
+      }
+
+      const btn = document.getElementById('analyze-btn');
+      btn.disabled = true;
+      btn.innerHTML = `<span class="spinner"></span> Analyzing...`;
+
+      document.getElementById('placeholder-state').style.display = 'none';
+      document.getElementById('results-wrap').style.display = 'none';
+      clearLog();
+
+      log('Starting ingredient analysis...');
+
+      try {
+        let ingredientText = manualText;
+
+        // If image uploaded, use Claude vision to extract ingredients
+        if (uploadedImageBase64 && !manualText) {
+          log('Sending image to AI for ingredient extraction...');
+
+          const extractRes = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model: 'claude-sonnet-4-20250514',
+              max_tokens: 1000,
+              messages: [{
+                role: 'user',
+                content: [
+                  {
+                    type: 'image',
+                    source: { type: 'base64', media_type: 'image/jpeg', data: uploadedImageBase64 }
+                  },
+                  {
+                    type: 'text',
+                    text: 'This is a skincare product label. Extract ONLY the ingredients list as a comma-separated plain text list. If you cannot find ingredients, say "No ingredients found". Output nothing else.'
+                  }
+                ]
+              }]
+            })
+          });
+
+          const extractData = await extractRes.json();
+          ingredientText = extractData.content?.[0]?.text || '';
+          log(`Extracted: ${ingredientText.substring(0, 60)}...`, 'done');
+        } else {
+          log('Using manually entered ingredients...');
+        }
+
+        log(`Checking ${selectedSkin} skin compatibility...`);
+        log('Running AI safety analysis...');
+
+        // Main analysis call
+        const analysisRes = await fetch('https://api.anthropic.com/v1/messages', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            model: 'claude-sonnet-4-20250514',
+            max_tokens: 1000,
+            messages: [{
+              role: 'user',
+              content: `You are a skincare ingredient safety expert. Analyze these skincare ingredients for a person with ${selectedSkin} skin.
+
+Ingredients: ${ingredientText}
+
+Respond ONLY with a valid JSON object like this (no markdown, no explanation):
+{
+  "ingredients": [
+    {"name": "Ingredient Name", "status": "safe|caution|avoid", "note": "One sentence reason why for ${selectedSkin} skin"}
+  ],
+  "verdict": "safe|mixed|avoid",
+  "verdictTitle": "Short title e.g. Generally Safe for Sensitive Skin",
+  "verdictText": "2-3 sentence overall assessment and recommendation."
+}`
+            }]
+          })
+        });
+
+        const analysisData = await analysisRes.json();
+        let raw = analysisData.content?.[0]?.text || '{}';
+        raw = raw.replace(/```json|```/g, '').trim();
+        const result = JSON.parse(raw);
+
+        log('Analysis complete!', 'done');
+        log(`Found ${result.ingredients?.length || 0} ingredients`, 'done');
+
+        renderResults(result);
+
+      } catch (err) {
+        log('Error: ' + err.message, 'warn');
+        console.error(err);
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = '🔍 Analyze Again';
+      }
+    }
+
+    function renderResults(data) {
+      const { ingredients = [], verdict, verdictTitle, verdictText } = data;
+
+      const safe    = ingredients.filter(i => i.status === 'safe');
+      const caution = ingredients.filter(i => i.status === 'caution');
+      const avoid   = ingredients.filter(i => i.status === 'avoid');
+
+      document.getElementById('ingr-count').textContent = ingredients.length;
+      document.getElementById('safe-count').textContent   = `${safe.length} Safe`;
+      document.getElementById('caution-count').textContent = `${caution.length} Caution`;
+      document.getElementById('avoid-count').textContent  = `${avoid.length} Avoid`;
+
+      const container = document.getElementById('ingr-results');
+      container.innerHTML = '';
+
+      ingredients.forEach((ingr, i) => {
+        const row = document.createElement('div');
+        row.className = `ingr-result-row ${ingr.status}`;
+        row.style.animationDelay = `${i * 40}ms`;
+        const label = ingr.status === 'safe' ? '✓ Safe' : ingr.status === 'caution' ? '⚠ Caution' : '✕ Avoid';
+        row.innerHTML = `
+          <div class="ingr-result-left">
+            <div class="ingr-result-name">${ingr.name}</div>
+            <div class="ingr-result-note">${ingr.note || ''}</div>
+          </div>
+          <span class="ingr-pill-right ${ingr.status}">${label}</span>
+        `;
+        container.appendChild(row);
+      });
+
+      // Verdict box
+      const vBox = document.getElementById('verdict-box');
+      vBox.className = `verdict-box ${verdict === 'safe' ? 'good' : verdict === 'mixed' ? 'mixed' : 'bad'}`;
+      document.getElementById('verdict-icon').textContent = verdict === 'safe' ? '✅' : verdict === 'mixed' ? '⚠️' : '🚫';
+      document.getElementById('verdict-title').textContent = verdictTitle || 'Analysis Complete';
+      document.getElementById('verdict-text').textContent = verdictText || '';
+
+      document.getElementById('results-wrap').style.display = 'block';
+    }
+
+    function resetAnalyzer() {
+      uploadedImageBase64 = null;
+      document.getElementById('preview-img').style.display = 'none';
+      document.querySelector('.upload-zone').style.display = 'block';
+      document.getElementById('manual-ingredients').value = '';
+      document.getElementById('results-wrap').style.display = 'none';
+      document.getElementById('placeholder-state').style.display = 'block';
+      clearLog();
+      document.getElementById('analyze-btn').innerHTML = '🔍 Analyze Ingredients';
+      document.getElementById('analyze-btn').disabled = false;
+    }
+  </script>
+</body>
+</html>

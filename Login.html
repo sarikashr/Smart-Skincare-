@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login / Register — SkinSmart AI</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .auth-page {
+      min-height: 100vh;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--white);
+    }
+
+    /* ── LEFT PANEL ── */
+    .auth-left {
+      background: linear-gradient(160deg, #1a5c3a 0%, #2e8b57 50%, #4caf82 100%);
+      padding: 60px 56px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Decorative circles */
+    .auth-left::before {
+      content: '';
+      position: absolute;
+      width: 400px;
+      height: 400px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.08);
+      top: -100px;
+      right: -100px;
+    }
+
+    .auth-left::after {
+      content: '';
+      position: absolute;
+      width: 280px;
+      height: 280px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.06);
+      bottom: -60px;
+      left: -60px;
+    }
+
+    .auth-left-logo img {
+      height: 52px;
+      width: auto;
+      filter: brightness(0) invert(1);
+      opacity: 0.92;
+    }
+
+    .auth-left-logo-fallback {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .auth-left-logo-fallback strong {
+      font-family: 'Playfair Display', serif;
+      font-size: 22px;
+      color: #fff;
+    }
+
+    .auth-left-logo-fallback span {
+      font-size: 11px;
+      color: rgba(255,255,255,0.6);
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      display: block;
+    }
+
+    .auth-left-content {
+      position: relative;
+      z-index: 1;
+    }
+
+    .auth-left-content h2 {
+      font-family: 'Playfair Display', serif;
+      font-size: 38px;
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.2;
+      margin-bottom: 16px;
+    }
+
+    .auth-left-content h2 em {
+      font-style: italic;
+      color: rgba(255,255,255,0.75);
+    }
+
+    .auth-left-content p {
+      font-size: 15px;
+      color: rgba(255,255,255,0.72);
+      line-height: 1.7;
+      margin-bottom: 36px;
+      max-width: 320px;
+    }
+
+    .auth-features {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .auth-feature {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .auth-feature-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: rgba(255,255,255,0.12);
+      border: 1px solid rgba(255,255,255,0.18);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      flex-shrink: 0;
+    }
+
+    .auth-feature-text strong {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: #fff;
+      margin-bottom: 2px;
+    }
+
+    .auth-feature-text span {
+      font-size: 12px;
+      color: rgba(255,255,255,0.6);
+    }
+
+    .auth-left-footer {
+      font-size: 12px;
+      color: rgba(255,255,255,0.4);
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ── RIGHT PANEL ── */
+    .auth-right {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 48px 40px;
+      background: var(--cream);
+      position: relative;
+    }
+
+    .auth-form-wrap {
+      width: 100%;
+      max-width: 400px;
+      animation: fadeInUp 0.5s ease both;
+    }
+
+    /* Tabs */
+    .auth-tabs {
+      display: flex;
+      background: var(--white);
+      border-radius: 12px;
+      padding: 4px;
+      border: 1px solid var(--border);
+      margin-bottom: 32px;
+      box-shadow: var(--shadow-card);
+    }
+
+    .auth-tab {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-light);
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .auth-tab.active {
+      background: var(--green-mid);
+      color: #fff;
+      font-weight: 600;
+      box-shadow: 0 2px 10px rgba(46,139,87,0.3);
+    }
+
+    /* Form header */
+    .form-header {
+      margin-bottom: 28px;
+    }
+
+    .form-header h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 26px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 6px;
+    }
+
+    .form-header p {
+      font-size: 14px;
+      color: var(--text-light);
+    }
+
+    /* Form fields */
+    .form-panel { display: none; }
+    .form-panel.active { display: block; }
+
+    .field-group {
+      margin-bottom: 18px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-mid);
+      margin-bottom: 7px;
+    }
+
+    .field-wrap {
+      position: relative;
+    }
+
+    .field-icon {
+      position: absolute;
+      left: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 16px;
+      pointer-events: none;
+    }
+
+    .field-wrap input {
+      width: 100%;
+      padding: 13px 14px 13px 42px;
+      border: 1.5px solid var(--border);
+      border-radius: 11px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 14px;
+      color: var(--text-dark);
+      background: var(--white);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .field-wrap input:focus {
+      border-color: var(--green-mid);
+      box-shadow: 0 0 0 3px rgba(46,139,87,0.1);
+    }
+
+    .field-wrap input::placeholder { color: var(--text-light); }
+
+    /* Password toggle */
+    .pwd-toggle {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      background: none;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      color: var(--text-light);
+      padding: 0;
+    }
+
+    /* Field row (2 columns) */
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+
+    /* Skin type quick select */
+    .skin-quick {
+      margin-bottom: 18px;
+    }
+
+    .skin-quick label {
+      display: block;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-mid);
+      margin-bottom: 8px;
+    }
+
+    .skin-quick-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .sq-chip {
+      padding: 6px 13px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-mid);
+      cursor: pointer;
+      transition: all 0.2s;
+      background: var(--white);
+      user-select: none;
+    }
+
+    .sq-chip:hover { border-color: var(--green-accent); background: var(--green-light); }
+    .sq-chip.active { border-color: var(--green-mid); background: var(--green-light); color: var(--green-dark); }
+
+    /* Remember / forgot */
+    .form-extras {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 22px;
+    }
+
+    .remember-wrap {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      cursor: pointer;
+    }
+
+    .remember-wrap input[type="checkbox"] {
+      accent-color: var(--green-mid);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+    }
+
+    .remember-wrap span {
+      font-size: 13px;
+      color: var(--text-mid);
+    }
+
+    .forgot-link {
+      font-size: 13px;
+      color: var(--green-mid);
+      text-decoration: none;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .forgot-link:hover { color: var(--green-dark); }
+
+    /* Terms */
+    .terms-wrap {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+
+    .terms-wrap input[type="checkbox"] {
+      accent-color: var(--green-mid);
+      width: 15px;
+      height: 15px;
+      cursor: pointer;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .terms-wrap span {
+      font-size: 12px;
+      color: var(--text-light);
+      line-height: 1.5;
+    }
+
+    .terms-wrap a {
+      color: var(--green-mid);
+      text-decoration: none;
+    }
+
+    /* Submit button */
+    .auth-submit {
+      width: 100%;
+      padding: 14px;
+      background: var(--green-mid);
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 18px rgba(46,139,87,0.3);
+      margin-bottom: 20px;
+    }
+
+    .auth-submit:hover { background: var(--green-dark); transform: translateY(-1px); }
+
+    /* Divider */
+    .or-divider {
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-light);
+      margin-bottom: 16px;
+      position: relative;
+    }
+
+    .or-divider::before, .or-divider::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      width: 42%;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .or-divider::before { left: 0; }
+    .or-divider::after { right: 0; }
+
+    /* Social buttons */
+    .social-btns {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .social-btn {
+      flex: 1;
+      padding: 11px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-mid);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      transition: all 0.2s;
+    }
+
+    .social-btn:hover { border-color: var(--green-accent); background: var(--green-light); }
+
+    .social-btn img { width: 17px; height: 17px; }
+
+    /* Switch link */
+    .auth-switch {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-light);
+    }
+
+    .auth-switch a {
+      color: var(--green-mid);
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .auth-switch a:hover { color: var(--green-dark); }
+
+    /* Success state */
+    .success-state {
+      text-align: center;
+      padding: 32px 0;
+      display: none;
+    }
+
+    .success-icon {
+      width: 72px;
+      height: 72px;
+      background: var(--green-light);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 32px;
+      margin: 0 auto 20px;
+      border: 2px solid var(--green-accent);
+      animation: popIn 0.4s ease both;
+    }
+
+    @keyframes popIn {
+      from { transform: scale(0.5); opacity: 0; }
+      to   { transform: scale(1); opacity: 1; }
+    }
+
+    .success-state h3 {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+    }
+
+    .success-state p {
+      font-size: 14px;
+      color: var(--text-light);
+      margin-bottom: 24px;
+    }
+
+    /* Error message */
+    .field-error {
+      font-size: 11px;
+      color: #c0392b;
+      margin-top: 5px;
+      display: none;
+    }
+
+    .field-wrap input.error { border-color: #e57373; }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 820px) {
+      .auth-page { grid-template-columns: 1fr; }
+      .auth-left { display: none; }
+      .auth-right { padding: 32px 20px; min-height: 100vh; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a class="nav-logo" href="index.html">
+      <img src="images/logo.png" alt="SkinSmart AI Logo"
+           style="height:44px; width:auto;"
+           onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+      <div class="nav-logo-text" style="display:none">
+        <strong>SkinCare</strong><span>Recommender</span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="index.html#featured">Products</a>
+      <a href="analyzer.html">Analyzer</a>
+      <a href="quiz.html">Skin Quiz</a>
+    </div>
+    <a href="login.html" class="nav-cta" style="border-color:var(--green-mid); color:var(--green-dark);">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      Login / Register
+    </a>
+  </nav>
+
+  <div class="auth-page">
+
+    <!-- ── LEFT PANEL ── -->
+    <div class="auth-left">
+      <div class="auth-left-logo">
+        <img src="images/logo.png" alt="SkinSmart AI"
+             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex'">
+        <div class="auth-left-logo-fallback" style="display:none">
+          <div>
+            <strong>SkinSmart AI</strong>
+            <span>Recommender</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-left-content">
+        <h2>Your skin deserves<br><em>smarter</em> care.</h2>
+        <p>Join thousands of users who've discovered their perfect skincare routine using AI-powered ingredient analysis.</p>
+
+        <div class="auth-features">
+          <div class="auth-feature">
+            <div class="auth-feature-icon">🧪</div>
+            <div class="auth-feature-text">
+              <strong>Ingredient Safety Scanner</strong>
+              <span>Instantly analyze any product label</span>
+            </div>
+          </div>
+          <div class="auth-feature">
+            <div class="auth-feature-icon">🌿</div>
+            <div class="auth-feature-text">
+              <strong>Personalized Routines</strong>
+              <span>Tailored to your exact skin type & goals</span>
+            </div>
+          </div>
+          <div class="auth-feature">
+            <div class="auth-feature-icon">📊</div>
+            <div class="auth-feature-text">
+              <strong>Skin History Tracking</strong>
+              <span>Save products & monitor your progress</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="auth-left-footer">© 2025 SkinSmart AI — Powered by AI & OCR</div>
+    </div>
+
+    <!-- ── RIGHT PANEL ── -->
+    <div class="auth-right">
+      <div class="auth-form-wrap">
+
+        <!-- Tabs -->
+        <div class="auth-tabs">
+          <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+          <button class="auth-tab" onclick="switchTab('register')">Create Account</button>
+        </div>
+
+        <!-- ── LOGIN FORM ── -->
+        <div class="form-panel active" id="panel-login">
+          <div class="form-header">
+            <h3>Welcome back 👋</h3>
+            <p>Sign in to your SkinSmart AI account</p>
+          </div>
+
+          <div class="field-group">
+            <label>Email Address</label>
+            <div class="field-wrap">
+              <span class="field-icon">✉️</span>
+              <input type="email" id="login-email" placeholder="you@example.com">
+            </div>
+            <div class="field-error" id="login-email-err">Please enter a valid email.</div>
+          </div>
+
+          <div class="field-group">
+            <label>Password</label>
+            <div class="field-wrap">
+              <span class="field-icon">🔒</span>
+              <input type="password" id="login-password" placeholder="Enter your password">
+              <button class="pwd-toggle" onclick="togglePwd('login-password', this)">👁️</button>
+            </div>
+            <div class="field-error" id="login-pwd-err">Password must be at least 6 characters.</div>
+          </div>
+
+          <div class="form-extras">
+            <label class="remember-wrap">
+              <input type="checkbox" id="remember-me">
+              <span>Remember me</span>
+            </label>
+            <a href="#" class="forgot-link">Forgot password?</a>
+          </div>
+
+          <button class="auth-submit" onclick="handleLogin()">Sign In →</button>
+
+          <div class="or-divider">or continue with</div>
+
+          <div class="social-btns">
+            <button class="social-btn" onclick="socialLogin('Google')">
+              <svg width="17" height="17" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+              Google
+            </button>
+            <button class="social-btn" onclick="socialLogin('Facebook')">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+              Facebook
+            </button>
+          </div>
+
+          <div class="auth-switch">
+            Don't have an account? <a onclick="switchTab('register')">Create one →</a>
+          </div>
+
+          <!-- Success -->
+          <div class="success-state" id="login-success">
+            <div class="success-icon">✅</div>
+            <h3>Welcome back!</h3>
+            <p>Redirecting you to your dashboard...</p>
+            <a href="index.html" class="btn-solid" style="display:inline-flex">Go to Homepage →</a>
+          </div>
+        </div>
+
+        <!-- ── REGISTER FORM ── -->
+        <div class="form-panel" id="panel-register">
+          <div class="form-header">
+            <h3>Create your account 🌿</h3>
+            <p>Start your personalized skincare journey</p>
+          </div>
+
+          <div class="field-row">
+            <div class="field-group">
+              <label>First Name</label>
+              <div class="field-wrap">
+                <span class="field-icon">👤</span>
+                <input type="text" id="reg-firstname" placeholder="Jane">
+              </div>
+              <div class="field-error" id="reg-fname-err">Required.</div>
+            </div>
+            <div class="field-group">
+              <label>Last Name</label>
+              <div class="field-wrap">
+                <span class="field-icon">👤</span>
+                <input type="text" id="reg-lastname" placeholder="Doe">
+              </div>
+            </div>
+          </div>
+
+          <div class="field-group">
+            <label>Email Address</label>
+            <div class="field-wrap">
+              <span class="field-icon">✉️</span>
+              <input type="email" id="reg-email" placeholder="you@example.com">
+            </div>
+            <div class="field-error" id="reg-email-err">Please enter a valid email.</div>
+          </div>
+
+          <div class="field-group">
+            <label>Password</label>
+            <div class="field-wrap">
+              <span class="field-icon">🔒</span>
+              <input type="password" id="reg-password" placeholder="Min. 8 characters">
+              <button class="pwd-toggle" onclick="togglePwd('reg-password', this)">👁️</button>
+            </div>
+            <div class="field-error" id="reg-pwd-err">Must be at least 8 characters.</div>
+          </div>
+
+          <div class="skin-quick">
+            <label>Your skin type <span style="font-weight:400; color:var(--text-light)">(optional)</span></label>
+            <div class="skin-quick-chips">
+              <div class="sq-chip" onclick="toggleSkinChip(this)">🌸 Sensitive</div>
+              <div class="sq-chip" onclick="toggleSkinChip(this)">💧 Oily</div>
+              <div class="sq-chip" onclick="toggleSkinChip(this)">🏜️ Dry</div>
+              <div class="sq-chip" onclick="toggleSkinChip(this)">⚖️ Combination</div>
+              <div class="sq-chip" onclick="toggleSkinChip(this)">✨ Normal</div>
+            </div>
+          </div>
+
+          <div class="terms-wrap">
+            <input type="checkbox" id="reg-terms">
+            <span>I agree to the <a href="#">Terms of Service</a> and <a href="#">Privacy Policy</a>. I understand my skin data is used only to personalize recommendations.</span>
+          </div>
+
+          <button class="auth-submit" onclick="handleRegister()">Create Account →</button>
+
+          <div class="or-divider">or sign up with</div>
+
+          <div class="social-btns">
+            <button class="social-btn" onclick="socialLogin('Google')">
+              <svg width="17" height="17" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"/><path fill="#34A853" d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"/><path fill="#FBBC05" d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"/><path fill="#EA4335" d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"/></svg>
+              Google
+            </button>
+            <button class="social-btn" onclick="socialLogin('Facebook')">
+              <svg width="17" height="17" viewBox="0 0 24 24" fill="#1877F2"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+              Facebook
+            </button>
+          </div>
+
+          <div class="auth-switch">
+            Already have an account? <a onclick="switchTab('login')">Sign in →</a>
+          </div>
+
+          <!-- Success -->
+          <div class="success-state" id="register-success">
+            <div class="success-icon">🌿</div>
+            <h3>Account created!</h3>
+            <p>Welcome to SkinSmart AI. Let's build your skin profile.</p>
+            <a href="quiz.html" class="btn-solid" style="display:inline-flex">Take Skin Quiz →</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function switchTab(tab) {
+      document.querySelectorAll('.auth-tab').forEach((t, i) => {
+        t.classList.toggle('active', (tab === 'login' && i === 0) || (tab === 'register' && i === 1));
+      });
+      document.getElementById('panel-login').classList.toggle('active', tab === 'login');
+      document.getElementById('panel-register').classList.toggle('active', tab === 'register');
+    }
+
+    function togglePwd(id, btn) {
+      const input = document.getElementById(id);
+      if (input.type === 'password') {
+        input.type = 'text';
+        btn.textContent = '🙈';
+      } else {
+        input.type = 'password';
+        btn.textContent = '👁️';
+      }
+    }
+
+    function toggleSkinChip(chip) {
+      document.querySelectorAll('.sq-chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+    }
+
+    function showError(inputId, errId, show) {
+      const input = document.getElementById(inputId);
+      const err   = document.getElementById(errId);
+      if (input) input.classList.toggle('error', show);
+      if (err)   err.style.display = show ? 'block' : 'none';
+    }
+
+    function handleLogin() {
+      const email = document.getElementById('login-email').value.trim();
+      const pwd   = document.getElementById('login-password').value;
+      let valid = true;
+
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      showError('login-email', 'login-email-err', !emailOk);
+      if (!emailOk) valid = false;
+
+      showError('login-password', 'login-pwd-err', pwd.length < 6);
+      if (pwd.length < 6) valid = false;
+
+      if (valid) {
+        document.querySelector('#panel-login .form-header').style.display = 'none';
+        document.querySelector('#panel-login .field-group:nth-child(1)').style.display = 'none';
+        document.querySelector('#panel-login .field-group:nth-child(2)').style.display = 'none';
+        document.querySelector('.form-extras').style.display = 'none';
+        document.querySelector('#panel-login .auth-submit').style.display = 'none';
+        document.querySelector('#panel-login .or-divider').style.display = 'none';
+        document.querySelector('#panel-login .social-btns').style.display = 'none';
+        document.querySelector('#panel-login .auth-switch').style.display = 'none';
+        document.getElementById('login-success').style.display = 'block';
+      }
+    }
+
+    function handleRegister() {
+      const fname = document.getElementById('reg-firstname').value.trim();
+      const email = document.getElementById('reg-email').value.trim();
+      const pwd   = document.getElementById('reg-password').value;
+      const terms = document.getElementById('reg-terms').checked;
+      let valid = true;
+
+      showError('reg-firstname', 'reg-fname-err', !fname);
+      if (!fname) valid = false;
+
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+      showError('reg-email', 'reg-email-err', !emailOk);
+      if (!emailOk) valid = false;
+
+      showError('reg-password', 'reg-pwd-err', pwd.length < 8);
+      if (pwd.length < 8) valid = false;
+
+      if (!terms) {
+        alert('Please agree to the Terms of Service to continue.');
+        valid = false;
+      }
+
+      if (valid) {
+        // Hide all form elements and show success
+        ['field-row', 'field-group', 'skin-quick', 'terms-wrap', 'or-divider', 'social-btns', 'auth-switch'].forEach(cls => {
+          document.querySelectorAll(`#panel-register .${cls}`).forEach(el => el.style.display = 'none');
+        });
+        document.querySelector('#panel-register .form-header').style.display = 'none';
+        document.querySelector('#panel-register .auth-submit').style.display = 'none';
+        document.getElementById('register-success').style.display = 'block';
+      }
+    }
+
+    function socialLogin(provider) {
+      alert(`${provider} login would be connected to your backend auth system.`);
+    }
+
+    // Pre-switch to register if URL has ?tab=register
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('tab') === 'register') switchTab('register');
+  </script>
+</body>
+</html>

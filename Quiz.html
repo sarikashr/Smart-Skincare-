@@ -1,0 +1,764 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skin Quiz — SkinCare Recommender</title>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* ── QUIZ PAGE STYLES ── */
+    .quiz-page {
+      min-height: 100vh;
+      background: linear-gradient(135deg, #e8f5ee 0%, #f0f9f4 50%, #dff0ea 100%);
+      padding: 48px 20px 80px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .quiz-header {
+      text-align: center;
+      margin-bottom: 40px;
+      animation: fadeInUp 0.5s ease both;
+    }
+
+    .quiz-header h1 {
+      font-family: 'Playfair Display', serif;
+      font-size: 36px;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 8px;
+    }
+
+    .quiz-header p {
+      font-size: 15px;
+      color: var(--text-mid);
+    }
+
+    /* Progress bar */
+    .progress-wrap {
+      width: 100%;
+      max-width: 640px;
+      margin-bottom: 32px;
+      animation: fadeInUp 0.5s 0.1s ease both;
+    }
+
+    .progress-info {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-light);
+      margin-bottom: 8px;
+    }
+
+    .progress-bar-bg {
+      height: 6px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--green-mid), var(--green-accent));
+      border-radius: 999px;
+      transition: width 0.4s ease;
+    }
+
+    /* Quiz card */
+    .quiz-card {
+      background: var(--white);
+      border-radius: 24px;
+      padding: 40px;
+      max-width: 640px;
+      width: 100%;
+      box-shadow: 0 8px 40px rgba(26, 92, 58, 0.12);
+      border: 1px solid var(--border);
+      animation: fadeInUp 0.5s 0.15s ease both;
+    }
+
+    .question-step { display: none; }
+    .question-step.active { display: block; }
+
+    .question-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--green-mid);
+      margin-bottom: 12px;
+    }
+
+    .question-text {
+      font-family: 'Playfair Display', serif;
+      font-size: 24px;
+      font-weight: 600;
+      color: var(--text-dark);
+      line-height: 1.3;
+      margin-bottom: 8px;
+    }
+
+    .question-sub {
+      font-size: 14px;
+      color: var(--text-light);
+      margin-bottom: 28px;
+    }
+
+    /* Option grids */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 32px;
+    }
+
+    .options-grid.single-col { grid-template-columns: 1fr; }
+    .options-grid.three-col  { grid-template-columns: repeat(3, 1fr); }
+
+    .option-btn {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 4px;
+      padding: 16px 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 14px;
+      background: var(--white);
+      cursor: pointer;
+      text-align: left;
+      transition: border-color 0.2s, background 0.2s, transform 0.15s;
+      overflow: hidden;
+    }
+
+    .option-btn:hover {
+      border-color: var(--green-accent);
+      background: var(--green-light);
+      transform: translateY(-1px);
+    }
+
+    .option-btn.selected {
+      border-color: var(--green-mid);
+      background: var(--green-light);
+      box-shadow: 0 0 0 3px rgba(46,139,87,0.12);
+    }
+
+    /* Ripple effect */
+    .option-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(circle at var(--rx,50%) var(--ry,50%), rgba(46,139,87,0.18) 0%, transparent 70%);
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      pointer-events: none;
+    }
+    .option-btn.rippling::before { opacity: 1; }
+
+    /* Deselect flash */
+    @keyframes deselect-flash {
+      0%   { background: var(--green-light); }
+      40%  { background: #fdf7f0; }
+      100% { background: var(--white); }
+    }
+    .option-btn.deselecting { animation: deselect-flash 0.3s ease forwards; }
+
+    /* Check bubble on option cards */
+    .option-btn .opt-check-bubble {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      border: 1.5px solid var(--border);
+      background: var(--white);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: background 0.2s, border-color 0.2s, transform 0.2s;
+    }
+
+    .option-btn.selected .opt-check-bubble {
+      background: var(--green-mid);
+      border-color: var(--green-mid);
+      transform: scale(1.1);
+    }
+
+    .option-btn .opt-check-bubble svg {
+      width: 11px;
+      height: 11px;
+      stroke: white;
+      stroke-width: 2.5;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      opacity: 0;
+      transform: scale(0.5) rotate(-20deg);
+      transition: opacity 0.18s ease, transform 0.22s cubic-bezier(0.34,1.56,0.64,1);
+    }
+
+    .option-btn.selected .opt-check-bubble svg {
+      opacity: 1;
+      transform: scale(1) rotate(0deg);
+    }
+
+    .option-icon {
+      font-size: 24px;
+      margin-bottom: 4px;
+      transition: transform 0.2s ease;
+    }
+
+    .option-btn.selected .option-icon { transform: scale(1.1); }
+
+    .option-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-dark);
+      padding-right: 22px;
+    }
+
+    .option-desc {
+      font-size: 12px;
+      color: var(--text-light);
+      line-height: 1.4;
+    }
+
+    /* Multi-select concern chips */
+    .concerns-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 32px;
+    }
+
+    .concern-chip {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 16px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+      background: var(--white);
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-mid);
+      transition: border-color 0.2s, color 0.2s, transform 0.15s, box-shadow 0.2s;
+      user-select: none;
+      overflow: hidden;
+    }
+
+    /* Chip fill sweep */
+    .concern-chip::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: var(--green-light);
+      transform: scaleX(0);
+      transform-origin: left center;
+      transition: transform 0.25s cubic-bezier(0.4,0,0.2,1);
+      pointer-events: none;
+      z-index: 0;
+    }
+    .concern-chip.selected::after { transform: scaleX(1); }
+    .concern-chip > * { position: relative; z-index: 1; }
+
+    .concern-chip:hover {
+      border-color: var(--green-accent);
+      color: var(--green-dark);
+      transform: translateY(-1px);
+      box-shadow: 0 3px 10px rgba(46,139,87,0.1);
+    }
+
+    .concern-chip.selected {
+      border-color: var(--green-mid);
+      color: var(--green-dark);
+      box-shadow: 0 0 0 2px rgba(46,139,87,0.12);
+    }
+
+    /* Chip deselect shrink */
+    @keyframes chip-deselect {
+      0%   { transform: scale(1); }
+      30%  { transform: scale(0.94); }
+      100% { transform: scale(1); }
+    }
+    .concern-chip.deselecting { animation: chip-deselect 0.25s ease; }
+
+    /* Navigation */
+    .quiz-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-top: 4px;
+    }
+
+    .btn-prev {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 22px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--text-mid);
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .btn-prev:hover { background: var(--green-light); border-color: var(--green-accent); }
+    .btn-prev:disabled { opacity: 0.4; cursor: not-allowed; }
+
+    .btn-next {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 13px 28px;
+      background: var(--green-mid);
+      color: #fff;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, transform 0.15s;
+      box-shadow: 0 4px 16px rgba(46,139,87,0.28);
+    }
+
+    .btn-next:hover { background: var(--green-dark); transform: translateY(-1px); }
+    .btn-next:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+
+    /* Summary step */
+    .summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+      margin-bottom: 32px;
+    }
+
+    .summary-item {
+      background: var(--green-light);
+      border-radius: 12px;
+      padding: 16px;
+      border: 1px solid var(--border);
+    }
+
+    .summary-item-label {
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-light);
+      margin-bottom: 6px;
+    }
+
+    .summary-item-value {
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--green-dark);
+    }
+
+    .summary-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .summary-tag {
+      font-size: 12px;
+      padding: 3px 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      color: var(--text-mid);
+    }
+
+    @keyframes fadeInUp {
+      from { opacity: 0; transform: translateY(16px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 600px) {
+      .quiz-card { padding: 28px 20px; }
+      .options-grid { grid-template-columns: 1fr; }
+      .options-grid.three-col { grid-template-columns: 1fr 1fr; }
+      .question-text { font-size: 20px; }
+      .summary-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <a class="nav-logo" href="index.html">
+      <div class="nav-logo-icon">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2e8b57" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2z"/>
+          <path d="M8 14s1.5 2 4 2 4-2 4-2"/><path d="M9 9h.01M15 9h.01"/>
+        </svg>
+      </div>
+      <div class="nav-logo-text">
+        <strong>SkinCare</strong>
+        <span>Recommender</span>
+      </div>
+    </a>
+    <div class="nav-links">
+      <a href="index.html">Home</a>
+      <a href="index.html#featured">Products</a>
+      <a href="analyzer.html">Analyzer</a>
+      <a href="quiz.html" class="active">Skin Quiz</a>
+    </div>
+    <a href="#" class="nav-cta">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" width="15" height="15">
+        <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      Login / Register
+    </a>
+  </nav>
+
+  <!-- QUIZ PAGE -->
+  <div class="quiz-page">
+    <div class="quiz-header">
+      <h1>Your Skin Profile Quiz 🌿</h1>
+      <p>Answer 5 quick questions to get personalized recommendations</p>
+    </div>
+
+    <!-- Progress -->
+    <div class="progress-wrap">
+      <div class="progress-info">
+        <span id="progress-label">Step 1 of 5</span>
+        <span id="progress-pct">20%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill" style="width:20%"></div>
+      </div>
+    </div>
+
+    <!-- Quiz Card -->
+    <div class="quiz-card">
+
+      <!-- STEP 1: Skin Type -->
+      <div class="question-step active" data-step="1">
+        <div class="question-label">Step 1 — Skin Type</div>
+        <div class="question-text">What's your skin type?</div>
+        <div class="question-sub">Select all that apply — your skin can be more than one type.</div>
+        <div class="options-grid">
+          <button class="option-btn" data-key="skinTypes" data-value="Sensitive" onclick="toggleOption(this, event)">
+            <span class="opt-check-bubble"><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="option-icon">🌸</span>
+            <span class="option-name">Sensitive</span>
+            <span class="option-desc">Easily irritated, redness, reacts to products</span>
+          </button>
+          <button class="option-btn" data-key="skinTypes" data-value="Oily" onclick="toggleOption(this, event)">
+            <span class="opt-check-bubble"><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="option-icon">💧</span>
+            <span class="option-name">Oily</span>
+            <span class="option-desc">Shiny, enlarged pores, prone to breakouts</span>
+          </button>
+          <button class="option-btn" data-key="skinTypes" data-value="Dry" onclick="toggleOption(this, event)">
+            <span class="opt-check-bubble"><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="option-icon">🏜️</span>
+            <span class="option-name">Dry</span>
+            <span class="option-desc">Tight, flaky, rough texture</span>
+          </button>
+          <button class="option-btn" data-key="skinTypes" data-value="Combination" onclick="toggleOption(this, event)">
+            <span class="opt-check-bubble"><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="option-icon">⚖️</span>
+            <span class="option-name">Combination</span>
+            <span class="option-desc">Oily T-zone, dry cheeks</span>
+          </button>
+          <button class="option-btn" data-key="skinTypes" data-value="Normal" onclick="toggleOption(this, event)">
+            <span class="opt-check-bubble"><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="option-icon">✨</span>
+            <span class="option-name">Normal</span>
+            <span class="option-desc">Balanced, few concerns, comfortable</span>
+          </button>
+        </div>
+        <div class="quiz-nav">
+          <button class="btn-prev" disabled>← Back</button>
+          <button class="btn-next" id="next-1" disabled onclick="goNext(2)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 2: Skin Concerns -->
+      <div class="question-step" data-step="2">
+        <div class="question-label">Step 2 — Skin Concerns</div>
+        <div class="question-text">What are your main skin concerns?</div>
+        <div class="question-sub">Select all that apply — we'll avoid triggering ingredients.</div>
+        <div class="concerns-grid" id="concerns-grid">
+          <div class="concern-chip" data-key="concerns" data-value="Acne" onclick="toggleChip(this)">🔴 Acne &amp; Breakouts</div>
+          <div class="concern-chip" data-key="concerns" data-value="Dryness" onclick="toggleChip(this)">💧 Dryness</div>
+          <div class="concern-chip" data-key="concerns" data-value="Aging" onclick="toggleChip(this)">⏱️ Anti-Aging</div>
+          <div class="concern-chip" data-key="concerns" data-value="Hyperpigmentation" onclick="toggleChip(this)">🌑 Dark Spots</div>
+          <div class="concern-chip" data-key="concerns" data-value="Redness" onclick="toggleChip(this)">🌹 Redness</div>
+          <div class="concern-chip" data-key="concerns" data-value="Pores" onclick="toggleChip(this)">🔬 Large Pores</div>
+          <div class="concern-chip" data-key="concerns" data-value="Dullness" onclick="toggleChip(this)">☁️ Dullness</div>
+          <div class="concern-chip" data-key="concerns" data-value="Texture" onclick="toggleChip(this)">🌊 Uneven Texture</div>
+          <div class="concern-chip" data-key="concerns" data-value="Eczema" onclick="toggleChip(this)">🩹 Eczema / Psoriasis</div>
+          <div class="concern-chip" data-key="concerns" data-value="Dark circles" onclick="toggleChip(this)">👁️ Dark Circles</div>
+        </div>
+        <div class="quiz-nav">
+          <button class="btn-prev" onclick="goBack(1)">← Back</button>
+          <button class="btn-next" onclick="goNext(3)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: Allergies/Sensitivities -->
+      <div class="question-step" data-step="3">
+        <div class="question-label">Step 3 — Sensitivities</div>
+        <div class="question-text">Any known ingredient sensitivities?</div>
+        <div class="question-sub">We'll flag these ingredients as "Avoid" in our analysis.</div>
+        <div class="concerns-grid" id="allergens-grid">
+          <div class="concern-chip" data-key="allergens" data-value="Fragrance" onclick="toggleAllergen(this)">🌺 Fragrance / Parfum</div>
+          <div class="concern-chip" data-key="allergens" data-value="Alcohol" onclick="toggleAllergen(this)">🧪 Denatured Alcohol</div>
+          <div class="concern-chip" data-key="allergens" data-value="SLS" onclick="toggleAllergen(this)">🫧 SLS / Sulfates</div>
+          <div class="concern-chip" data-key="allergens" data-value="Parabens" onclick="toggleAllergen(this)">⚗️ Parabens</div>
+          <div class="concern-chip" data-key="allergens" data-value="Silicones" onclick="toggleAllergen(this)">💎 Silicones</div>
+          <div class="concern-chip" data-key="allergens" data-value="Essential Oils" onclick="toggleAllergen(this)">🌿 Essential Oils</div>
+          <div class="concern-chip" data-key="allergens" data-value="Retinol" onclick="toggleAllergen(this)">⚡ Retinol</div>
+          <div class="concern-chip" data-key="allergens" data-value="AHA/BHA" onclick="toggleAllergen(this)">🔬 AHA / BHA Acids</div>
+          <div class="concern-chip" data-key="allergens" data-value="None" id="chip-none" onclick="selectNone(this)">✅ None / Not Sure</div>
+        </div>
+        <div class="quiz-nav">
+          <button class="btn-prev" onclick="goBack(2)">← Back</button>
+          <button class="btn-next" onclick="goNext(4)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: Skincare Goal -->
+      <div class="question-step" data-step="4">
+        <div class="question-label">Step 4 — Your Goal</div>
+        <div class="question-text">What's your primary skincare goal?</div>
+        <div class="question-sub">Select all that apply — we'll prioritize accordingly.</div>
+        <div class="options-grid single-col">
+          <button class="option-btn" data-key="goals" data-value="Prevent breakouts and control oil" onclick="toggleOption(this, event)">
+            <span class="opt-check-bubble"><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="option-icon">🎯</span>
+            <span class="option-name">Prevent breakouts &amp; control oil</span>
+          </button>
+          <button class="option-btn" data-key="goals" data-value="Deep hydration and moisture lock" onclick="toggleOption(this, event)">
+            <span class="opt-check-bubble"><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="option-icon">💦</span>
+            <span class="option-name">Deep hydration &amp; moisture lock</span>
+          </button>
+          <button class="option-btn" data-key="goals" data-value="Anti-aging and firmness" onclick="toggleOption(this, event)">
+            <span class="opt-check-bubble"><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="option-icon">⏳</span>
+            <span class="option-name">Anti-aging &amp; skin firmness</span>
+          </button>
+          <button class="option-btn" data-key="goals" data-value="Even skin tone and brightening" onclick="toggleOption(this, event)">
+            <span class="opt-check-bubble"><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="option-icon">☀️</span>
+            <span class="option-name">Even skin tone &amp; brightening</span>
+          </button>
+          <button class="option-btn" data-key="goals" data-value="Calm and soothe sensitive skin" onclick="toggleOption(this, event)">
+            <span class="opt-check-bubble"><svg viewBox="0 0 24 24" fill="none"><polyline points="20 6 9 17 4 12"/></svg></span>
+            <span class="option-icon">🌙</span>
+            <span class="option-name">Calm &amp; soothe sensitive skin</span>
+          </button>
+        </div>
+        <div class="quiz-nav">
+          <button class="btn-prev" onclick="goBack(3)">← Back</button>
+          <button class="btn-next" id="next-4" disabled onclick="goNext(5)">Continue →</button>
+        </div>
+      </div>
+
+      <!-- STEP 5: Summary -->
+      <div class="question-step" data-step="5">
+        <div class="question-label">Step 5 — Your Profile</div>
+        <div class="question-text">Here's your skin profile! ✨</div>
+        <div class="question-sub">Review your answers before we generate your recommendations.</div>
+
+        <div class="summary-grid" id="summary-grid">
+          <!-- Filled by JS -->
+        </div>
+
+        <div class="quiz-nav">
+          <button class="btn-prev" onclick="goBack(4)">← Back</button>
+          <button class="btn-next" onclick="goToResults()" style="padding: 14px 32px; font-size:15px;">
+            🌿 Get My Recommendations
+          </button>
+        </div>
+      </div>
+
+    </div><!-- /quiz-card -->
+  </div><!-- /quiz-page -->
+
+  <script>
+    // ── State ──
+    const profile = {
+      skinTypes: [],
+      concerns: [],
+      allergens: [],
+      goals: []
+    };
+
+    // Pre-fill from homepage chip selection
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('skin_type')) {
+      profile.skinTypes = [params.get('skin_type')];
+    }
+
+    function updateProgress(step) {
+      const pct = Math.round((step / 5) * 100);
+      document.getElementById('progress-fill').style.width = pct + '%';
+      document.getElementById('progress-label').textContent = `Step ${step} of 5`;
+      document.getElementById('progress-pct').textContent = pct + '%';
+    }
+
+    function goNext(step) {
+      document.querySelector('.question-step.active').classList.remove('active');
+      document.querySelector(`[data-step="${step}"]`).classList.add('active');
+      updateProgress(step);
+      if (step === 5) buildSummary();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function goBack(step) {
+      document.querySelector('.question-step.active').classList.remove('active');
+      document.querySelector(`[data-step="${step}"]`).classList.add('active');
+      updateProgress(step);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    /* ── Ripple helper ── */
+    function triggerRipple(btn, e) {
+      const rect = btn.getBoundingClientRect();
+      btn.style.setProperty('--rx', ((e.clientX - rect.left) / rect.width * 100).toFixed(1) + '%');
+      btn.style.setProperty('--ry', ((e.clientY - rect.top) / rect.height * 100).toFixed(1) + '%');
+      btn.classList.add('rippling');
+      setTimeout(() => btn.classList.remove('rippling'), 420);
+    }
+
+    /* ── Toggle option card (skinTypes / goals) ── */
+    function toggleOption(btn, e) {
+      const key = btn.dataset.key;
+      const val = btn.dataset.value;
+      const wasSelected = btn.classList.contains('selected');
+
+      triggerRipple(btn, e);
+
+      if (wasSelected) {
+        btn.classList.add('deselecting');
+        btn.classList.remove('selected');
+        setTimeout(() => btn.classList.remove('deselecting'), 320);
+        profile[key] = profile[key].filter(v => v !== val);
+      } else {
+        btn.classList.add('selected');
+        if (!profile[key].includes(val)) profile[key].push(val);
+      }
+
+      if (key === 'skinTypes') document.getElementById('next-1').disabled = profile.skinTypes.length === 0;
+      if (key === 'goals')     document.getElementById('next-4').disabled = profile.goals.length === 0;
+    }
+
+    /* ── Toggle concern chip ── */
+    function toggleChip(chip) {
+      const key = chip.dataset.key;
+      const val = chip.dataset.value;
+      const wasSelected = chip.classList.contains('selected');
+
+      if (wasSelected) {
+        chip.classList.add('deselecting');
+        chip.classList.remove('selected');
+        setTimeout(() => chip.classList.remove('deselecting'), 260);
+        profile[key] = profile[key].filter(v => v !== val);
+      } else {
+        chip.classList.add('selected');
+        if (!profile[key].includes(val)) profile[key].push(val);
+      }
+    }
+
+    /* ── Allergen chip ── */
+    function toggleAllergen(chip) {
+      const noneChip = document.getElementById('chip-none');
+      noneChip.classList.remove('selected');
+      profile.allergens = profile.allergens.filter(a => a !== 'None');
+
+      const val = chip.dataset.value;
+      const wasSelected = chip.classList.contains('selected');
+
+      if (wasSelected) {
+        chip.classList.add('deselecting');
+        chip.classList.remove('selected');
+        setTimeout(() => chip.classList.remove('deselecting'), 260);
+        profile.allergens = profile.allergens.filter(a => a !== val);
+      } else {
+        chip.classList.add('selected');
+        if (!profile.allergens.includes(val)) profile.allergens.push(val);
+      }
+
+      // Restore "None" if nothing left selected
+      if (profile.allergens.length === 0) {
+        noneChip.classList.add('selected');
+        profile.allergens = ['None'];
+      }
+    }
+
+    function selectNone(chip) {
+      document.querySelectorAll('#allergens-grid .concern-chip').forEach(c => {
+        if (c !== chip && c.classList.contains('selected')) {
+          c.classList.add('deselecting');
+          c.classList.remove('selected');
+          setTimeout(() => c.classList.remove('deselecting'), 260);
+        }
+      });
+      chip.classList.add('selected');
+      profile.allergens = ['None'];
+    }
+
+    function buildSummary() {
+      const makeTags = arr =>
+        arr.length
+          ? arr.map(v => `<span class="summary-tag">${v}</span>`).join('')
+          : '<span class="summary-tag">None selected</span>';
+
+      document.getElementById('summary-grid').innerHTML = `
+        <div class="summary-item">
+          <div class="summary-item-label">Skin Type</div>
+          <div class="summary-tags">${makeTags(profile.skinTypes)}</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-label">Primary Goal</div>
+          <div class="summary-tags">${makeTags(profile.goals)}</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-label">Skin Concerns</div>
+          <div class="summary-tags">${makeTags(profile.concerns)}</div>
+        </div>
+        <div class="summary-item">
+          <div class="summary-item-label">Sensitivities</div>
+          <div class="summary-tags">${makeTags(profile.allergens)}</div>
+        </div>
+      `;
+    }
+
+    function goToResults() {
+      const p = encodeURIComponent(JSON.stringify(profile));
+      window.location.href = `results.html?profile=${p}`;
+    }
+
+    // Pre-select from URL param on load
+    window.addEventListener('DOMContentLoaded', () => {
+      if (profile.skinTypes.length) {
+        profile.skinTypes.forEach(t => {
+          const btn = document.querySelector(`[data-key="skinTypes"][data-value="${t}"]`);
+          if (btn) { btn.classList.add('selected'); }
+        });
+        document.getElementById('next-1').disabled = false;
+      }
+    });
+  </script>
+</body>
+</html>
